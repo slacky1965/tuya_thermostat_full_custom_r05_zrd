@@ -73,7 +73,7 @@ PYTHON     ?= py
 PORT       ?= COM4
 CACHIP_ISP := ./tools/cachip-isp-serial_new.py
 MAKE_OTA   := ./tools/make_ca51f2_ota.py
-ORIG_FW	   := ../bin/orig/firmware_CA51F2_orig.bin
+ORIG_FW	   := firmware_CA51F2_orig.bin
 # OTA ZCL identifiers (defaults live in the tool: mfg 0x6565, type 0x03B2).
 # Pass OTA_MFG=0x.... OTA_IMG_TYPE=0x.... to override for one build:
 #   make ota-cachip OTA_IMG_TYPE=0x03B3
@@ -202,10 +202,10 @@ flash-cachip:
 	$(PYTHON) $(CACHIP_ISP) $(PORT) upload $(COMMON_BIN)/$(PROJ).bin
 
 flash-orig-write-cachip:
-	$(PYTHON) $(CACHIP_ISP) $(PORT) upload $(ORIG_FW)
+	$(PYTHON) $(CACHIP_ISP) $(PORT) upload ../bin/orig/$(ORIG_FW)
 
 flash-orig-read-cachip:
-	$(PYTHON) $(CACHIP_ISP) $(PORT) download ca51f253l3_TZE204_5toc8efa.bin
+	$(PYTHON) $(CACHIP_ISP) $(PORT) download $(ORIG_FW)
 	
 flash-erase-cachip:
 	$(PYTHON) $(CACHIP_ISP) $(PORT) erase
