@@ -65,6 +65,7 @@ APP_VER_STR := $(shell printf 'v%X.%02X' $$(( ($(APP_VER_HEX)) >> 8 )) $$(( ($(A
 
 # output project/device name (build/<PROJ>.<ihx|hex|bin>), versioned
 PROJ := osrctherm_r05_$(APP_VER_STR)_CA51F253L3
+LAST_VER := osrctherm_r05_last_version_CA51F253L3
 
 # Flashing (Cachip ISP script in the project tools dir).
 #   make flash-cachip              -> uploads to PORT (below)
@@ -188,6 +189,7 @@ $(OUT).bin: $(OUT).elf
 	$(OBJCOPY) -O binary $< $@
 	@echo "bin size: `wc -c < $@` bytes"
 	-$(CP) $@ $(COMMON_BIN)/
+	-$(CP) $@ $(COMMON_BIN)/$(LAST_VER).bin
 	$(PYTHON) $(MAKE_OTA) $@ $(OTA_FLAGS)
 	-$(CP) $(BUILD)/*.zigbee $(COMMON_BIN)/
 
