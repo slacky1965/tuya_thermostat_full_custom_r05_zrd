@@ -180,7 +180,7 @@
 #define LNK_INFO_VER_APP         1                                     /* firmware version, u16 big-endian   */
 #define LNK_INFO_CHIPID          3                                     /* hardware chip ID, u16 big-endian   */
 #define LNK_INFO_MODEL           5                                     /* model string, no terminator        */
-#define LNK_INFO_MODEL_MAX       16                                    /* max model string bytes             */
-#define LNK_INFO_MAX_LEN        (LNK_INFO_MODEL + LNK_INFO_MODEL_MAX)  /* 21                                 */
+#define LNK_INFO_MODEL_MAX       23                                    /* max model string bytes             */
+#define LNK_INFO_MAX_LEN        (LNK_INFO_MODEL + LNK_INFO_MODEL_MAX)  /* 28                                 */
 /*************************************************************************************************************/
 #endif

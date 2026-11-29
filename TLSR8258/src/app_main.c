@@ -3,6 +3,7 @@
 #include "app_fault.h"
 
 static bool boot_announce_sent = false;
+static bool model_applied = false;     /* Basic.modelId taken from the CA51F2 */
 
 app_ctx_t g_appCtx = {
         .bdbFBTimerEvt = NULL,
@@ -143,6 +144,26 @@ void app_task(void) {
     App_Link_Poll();               /* boot handshake / net-status report */
     App_Fault_Tick();              /* restore alarm entries consumed by GetAlarm */
     App_Ota_Poll();                /* CA51F2 OTA transfer, if active     */
+
+    /* Basic.modelId follows the CA51F2 model name: when the handshake        */
+    /* delivers it (or it changes after a reconnect), rewrite the attribute   */
+    /* and re-announce so the coordinator re-reads the Basic cluster.         */
+    if (App_Link_Ca51f2Alive()) {
+        if (!model_applied) {
+            const char *model = App_Link_Ca51f2Model();
+
+            if (model[0]) {
+                if (App_Ep_SetModelId(model)) {
+                    boot_announce_sent = false;
+                    APP_DEBUG(DEBUG_ZB_CB_EN, "Basic model: %s\r\n", model);
+                }
+                model_applied = true;
+            }
+        }
+    }
+    else {
+        model_applied = false;     /* peer gone: wait for a new handshake */
+    }
 
     if (!boot_announce_sent && zb_isDeviceJoinedNwk()) {
         zb_zdoSendDevAnnance();

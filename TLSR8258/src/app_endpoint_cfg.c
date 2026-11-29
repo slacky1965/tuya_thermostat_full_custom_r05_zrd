@@ -158,6 +158,34 @@ const zclAttrInfo_t basic_attrTbl[] =
 
 #define ZCL_BASIC_ATTR_NUM       sizeof(basic_attrTbl) / sizeof(zclAttrInfo_t)
 
+/**
+ *  @brief Replace Basic.modelId with the CA51F2 model name from the link
+ *         handshake. The value is a ZCL character string: the first byte
+ *         holds the length. The compile-time constant stays in place until
+ *         the peer answers the Info request.
+ *
+ *  @param model - NUL-terminated ASCII model name
+ *  @return 1 when the attribute changed, 0 when it already matches
+ */
+uint8_t App_Ep_SetModelId(const char *model) {
+    uint8_t n = 0;
+    uint8_t i;
+
+    while (model[n] && n < (ZCL_BASIC_MAX_LENGTH - 1)) n++;
+    if (!n) return 0;
+
+    if (g_zcl_basicAttrs.modelId[0] == n) {
+        for (i = 0; i < n; i++) {
+            if (g_zcl_basicAttrs.modelId[i + 1] != (uint8_t)model[i]) break;
+        }
+        if (i == n) return 0;           /* already applied */
+    }
+
+    g_zcl_basicAttrs.modelId[0] = n;
+    for (i = 0; i < n; i++) g_zcl_basicAttrs.modelId[i + 1] = (uint8_t)model[i];
+    return 1;
+}
+
 
 /* Identify */
 zcl_identifyAttr_t g_zcl_identifyAttrs =
